@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAME TÀI XỈU VIP - CASINO AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 100%);
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .game-container {
+            display: flex;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .game-area {
+            flex: 3;
+            position: relative;
+        }
+        
+        .control-panel {
+            flex: 1;
+            background: rgba(20, 20, 40, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid #ff0080;
+            box-shadow: 0 0 30px rgba(255, 0, 128, 0.3);
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        
+        #gameCanvas {
+            background: linear-gradient(180deg, #050510 0%, #0f0f2a 100%);
+            border-radius: 20px;
+            border: 3px solid #00ffaa;
+            box-shadow: 0 0 50px rgba(0, 255, 170, 0.2);
+            width: 1320px;
+            height: 720px;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .panel-title {
+            color: #00ffaa;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 0 0 10px #00ffaa;
+            border-bottom: 2px solid #ff0080;
+            padding-bottom: 10px;
+        }
+        
+        .bet-controls {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .chip-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .chip {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 3px solid white;
+        }
+        
+        .chip:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px currentColor;
+        }
+        
+        .chip-10k { background: linear-gradient(45deg, #ff0000, #ff6666); }
+        .chip-50k { background: linear-gradient(45deg, #00ff00, #66ff66); }
+        .chip-100k { background: linear-gradient(45deg, #0000ff, #6666ff); }
+        .chip-500k { background: linear-gradient(45deg, #ffff00, #ffff66); }
+        .chip-1m { background: linear-gradient(45deg, #ff00ff, #ff66ff); }
+        .chip-5m { background: linear-gradient(45deg, #00ffff, #66ffff); }
+        
+        .bet-button {
+            width: 100%;
+            padding: 18px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .bet-tai {
+            background: linear-gradient(45deg, #00ffaa, #00cc88);
+            color: white;
+        }
+        
+        .bet-xiu {
+            background: linear-gradient(45deg, #ff0080, #cc0066);
+            color: white;
+        }
+        
+        .bet-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .balance-display {
+            background: linear-gradient(90deg, #1a1a3a, #2a2a4a);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0;
+            border: 2px solid #00ffaa;
+        }
+        
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #00ffaa;
+            text-shadow: 0 0 15px #00ffaa;
+            margin: 10px 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff0080;
+            margin-top: 5px;
+        }
+        
+        .ai-prediction {
+            background: linear-gradient(135deg, rgba(0, 255, 170, 0.1), rgba(255, 0, 128, 0.1));
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 2px solid #00ffaa;
+        }
+        
+        .prediction-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            color: #00ffaa;
+            text-shadow: 0 0 10px #00ffaa;
+        }
+        
+        .history-container {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        
+        .tai-history { border-left: 4px solid #00ffaa; }
+        .xiu-history { border-left: 4px solid #ff0080; }
+        
+        .dice-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+        
+        .win-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            font-weight: bold;
+            color: #00ffaa;
+            text-shadow: 0 0 30px #00ffaa;
+            display: none;
+            animation: winPulse 1s infinite;
+        }
+        
+        @keyframes winPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+        
+        .jackpot {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: gold;
+            text-shadow: 0 0 20px gold;
+            animation: jackpotGlow 2s infinite;
+        }
+        
+        @keyframes jackpotGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2.5rem;
+            color: #ff0080;
+            text-shadow: 0 0 15px #ff0080;
+        }
+        
+        @media (max-width: 1600px) {
+            .game-container {
+                flex-direction: column;
+            }
+            
+            #gameCanvas {
+                width: 95vw;
+                height: calc(95vw * 720 / 1320);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-area">
+            <canvas id="gameCanvas" width="1320" height="720"></canvas>
+            
+            <!-- Game Elements -->
+            <div class="jackpot" id="jackpot">JACKPOT: 50,000,000</div>
+            <div class="timer" id="timer">15s</div>
+            <div class="dice-animation" id="diceAnimation">
+                <!-- Dice animation will be rendered here -->
+            </div>
+            <div class="win-animation" id="winAnimation">WIN!</div>
+        </div>
+        
+        <div class="control-panel">
+            <h2 class="panel-title">🎮 ĐIỀU KHIỂN VIP</h2>
+            
+            <!-- Balance Display -->
+            <div class="balance-display">
+                <div>SỐ DƯ TÀI KHOẢN</div>
+                <div class="balance-amount" id="balance">100,000,000</div>
+                <div>VND</div>
+            </div>
+            
+            <!-- Bet Controls -->
+            <div class="bet-controls">
+                <div style="text-align: center; margin-bottom: 15px; color: #aaa;">CHỌN MỨC CƯỢC</div>
+                <div class="chip-container">
+                    <div class="chip chip-10k" onclick="selectChip(10000)">10K</div>
+                    <div class="chip chip-50k" onclick="selectChip(50000)">50K</div>
+                    <div class="chip chip-100k" onclick="selectChip(100000)">100K</div>
+                    <div class="chip chip-500k" onclick="selectChip(500000)">500K</div>
+                    <div class="chip chip-1m" onclick="selectChip(1000000)">1M</div>
+                    <div class="chip chip-5m" onclick="selectChip(5000000)">5M</div>
+                </div>
+                
+                <div style="text-align: center; margin: 20px 0; color: #00ffaa;">
+                    Mức cược: <span id="currentBet">0</span> VND
+                </div>
+                
+                <button class="bet-button bet-tai" onclick="placeBet('tai')">
+                    🎯 ĐẶT CƯỢC TÀI
+                </button>
+                <button class="bet-button bet-xiu" onclick="placeBet('xiu')">
+                    🎯 ĐẶT CƯỢC XỈU
+                </button>
+                <button class="bet-button" onclick="clearBet()" 
+                        style="background: linear-gradient(45deg, #666, #999);">
+                    🔄 XÓA CƯỢC
+                </button>
+                <button class="bet-button" onclick="allIn()" 
+                        style="background: linear-gradient(45deg, #ff5500, #ffaa00);">
+                    ⚡ ALL IN
+                </button>
+            </div>
+            
+            <!-- AI Prediction -->
+            <div class="ai-prediction">
+                <div style="text-align: center; color: #aaa;">DỰ ĐOÁN AI</div>
+                <div class="prediction-value" id="aiPrediction">ĐANG PHÂN TÍCH...</div>
+                <div style="text-align: center; color: #aaa;" id="aiConfidence">Độ tin cậy: 0%</div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div>TỔNG THẮNG</div>
+                    <div class="stat-value" id="totalWins">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>TỔNG THUA</div>
+                    <div class="stat-value" id="totalLosses">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>CHUỖI THẮNG</div>
+                    <div class="stat-value" id="winStreak">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>TỈ LỆ THẮNG</div>
+                    <div class="stat-value" id="winRate">0%</div>
+                </div>
+            </div>
+            
+            <!-- Bet History -->
+            <div style="margin-top: 25px;">
+                <div style="color: #aaa; margin-bottom: 10px;">LỊCH SỬ CƯỢC</div>
+                <div class="history-container" id="historyList">
+                    <!-- History items will be added here -->
+                </div>
+            </div>
+            
+            <!-- Game Controls -->
+            <div style="margin-top: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <button onclick="newGame()" 
+                        style="padding: 15px; background: linear-gradient(45deg, #00aaff, #0088cc); border: none; border-radius: 10px; color: white; cursor: pointer;">
+                    🆕 VÁN MỚI
+                </button>
+                <button onclick="toggleSound()" id="soundBtn"
+                        style="padding: 15px; background: linear-gradient(45deg, #aa00ff, #8800cc); border: none; border-radius: 10px; color: white; cursor: pointer;">
+                    🔊 BẬT ÂM THANH
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME VARIABLES ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let balance = 100000000; // 100 triệu VND
+        let currentBet = 0;
+        let selectedChip = 100000; // 100K mặc định
+        let gameState = 'WAITING'; // WAITING, BETTING, ROLLING, RESULT
+        let timer = 15;
+        let timerInterval;
+        
+        // Statistics
+        let totalWins = 0;
+        let totalLosses = 0;
+        let winStreak = 0;
+        let totalGames = 0;
+        
+        // Game elements
+        let dice1 = 1, dice2 = 1, dice3 = 1;
+        let dicePositions = [{x: 400, y: 300}, {x: 660, y: 300}, {x: 920, y: 300}];
+        let diceRotation = [0, 0, 0];
+        let diceVelocities = [{x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}];
+        
+        // Betting history
+        let betHistory = [];
+        let currentBetType = null;
+        
+        // AI Prediction
+        let aiPrediction = 'TÀI';
+        let aiConfidence = 85;
+        
+        // Sound
+        let soundEnabled = true;
+        
+        // ==================== INITIALIZE GAME ====================
+        function initGame() {
+            updateUI();
+            startTimer();
+            generateAIPrediction();
+            drawGame();
+            createBetHistory();
+            
+            // Start game loop
+            gameLoop();
+        }
+        
+        // ==================== GAME LOOP ====================
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background
+            drawBackground();
+            
+            // Draw betting areas
+            drawBettingAreas();
+            
+            // Draw dice
+            drawDice();
+            
+            // Draw UI elements
+            drawGameUI();
+            
+            // Animate dice if rolling
+            if (gameState === 'ROLLING') {
+                animateDice();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // ==================== DRAWING FUNCTIONS ====================
+        function drawBackground() {
+            // Draw gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#050510');
+            gradient.addColorStop(1, '#0f0f2a');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw casino pattern
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            for (let i = 0; i < canvas.width; i += 100) {
+                for (let j = 0; j < canvas.height; j += 100) {
+                    if ((i + j) % 200 === 0) {
+                        ctx.fillRect(i, j, 50, 50);
+                    }
+                }
+            }
+            
+            // Draw game title
+            ctx.font = 'bold 48px Arial';
+            ctx.fillStyle = '#00ffaa';
+            ctx.textAlign = 'center';
+            ctx.fillText('🎰 CASINO TÀI XỈU VIP 🎰', canvas.width / 2, 80);
+            
+            // Draw subtitle
+            ctx.font = '24px Arial';
+            ctx.fillStyle = '#ff0080';
+            ctx.fillText('CANVAS 1320x720 - ĐỘ PHÂN GIẢI CAO', canvas.width / 2, 120);
+        }
+        
+        function drawBettingAreas() {
+            // TAI betting area
+            ctx.fillStyle = 'rgba(0, 255, 170, 0.2)';
+            ctx.fillRect(100, 150, 500, 500);
+            ctx.strokeStyle = '#00ffaa';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(100, 150, 500, 500);
+            
+            ctx.font = 'bold 64px Arial';
+            ctx.fillStyle = '#00ffaa';
+            ctx.textAlign = 'center';
+            ctx.fillText('TÀI', 350, 450);
+            
+            // XIU betting area
+            ctx.fillStyle = 'rgba(255, 0, 128, 0.2)';
+            ctx.fillRect(720, 150, 500, 500);
+            ctx.strokeStyle = '#ff0080';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(720, 150, 500, 500);
+            
+            ctx.font = 'bold 64px Arial';
+            ctx.fillStyle = '#ff0080';
+            ctx.textAlign = 'center';
+            ctx.fillText('XỈU', 970, 450);
+            
+            // Current bets display
+            if (currentBet > 0 && currentBetType) {
+                const x = currentBetType === 'tai' ? 350 : 970;
+                const y = 550;
+                
+                ctx.font = 'bold 32px Arial';
+                ctx.fillStyle = currentBetType === 'tai' ? '#00ffaa' : '#ff0080';
+                ctx.fillText(`CƯỢC: ${formatMoney(currentBet)}`, x, y);
+            }
+        }
+        
+        function drawDice() {
+            for (let i = 0; i < 3; i++) {
+                drawSingleDice(dicePositions[i].x, dicePositions[i].y, 
+                              [dice1, dice2, dice3][i], diceRotation[i]);
+            }
+        }
+        
+        function drawSingleDice(x, y, value, rotation) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            
+            // Draw dice body
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-40, -40, 80, 80);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(-40, -40, 80, 80);
+            
+            // Draw dice dots
+            ctx.fillStyle = '#000000';
+            
+            switch(value) {
+                case 1:
+                    drawDot(0, 0);
+                    break;
+                case 2:
+                    drawDot(-20, -20);
+                    drawDot(20, 20);
+                    break;
+                case 3:
+                    drawDot(-20, -20);
+                    drawDot(0, 0);
+                    drawDot(20, 20);
+                    break;
+                case 4:
+                    drawDot(-20, -20);
+                    drawDot(20, -20);
+                    drawDot(-20, 20);
+                    drawDot(20, 20);
+                    break;
+                case 5:
+                    drawDot(-20, -20);
+                    drawDot(20, -20);
+                    drawDot(0, 0);
+                    drawDot(-20, 20);
+                    drawDot(20, 20);
+                    break;
+                case 6:
+                    drawDot(-20, -25);
+                    drawDot(20, -25);
+                    drawDot(-20, 0);
+                    drawDot(20, 0);
+                    drawDot(-20, 25);
+                    drawDot(20, 25);
+                    break;
+            }
+            
+            ctx.restore();
+            
+            function drawDot(dx, dy) {
+                ctx.beginPath();
+                ctx.arc(dx, dy, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function drawGameUI() {
+            // Draw game state
+            ctx.font = 'bold 36px Arial';
+            ctx.fillStyle = getGameStateColor();
+            ctx.textAlign = 'center';
+            ctx.fillText(getGameStateText(), canvas.width / 2, 680);
+            
+            // Draw current balance on canvas
+            ctx.font = 'bold 28px Arial';
+            ctx.fillStyle = '#00ffaa';
+            ctx.textAlign = 'left';
+            ctx.fillText(`SỐ DƯ: ${formatMoney(balance)}`, 50, 50);
+            
+            // Draw current bet on canvas
+            if (currentBet > 0) {
+                ctx.font = 'bold 28px Arial';
+                ctx.fillStyle = '#ff0080';
+                ctx.textAlign = 'right';
+                ctx.fillText(`CƯỢC: ${formatMoney(currentBet)}`, canvas.width - 50, 50);
+            }
+        }
+        
+        // ==================== GAME LOGIC ====================
+        function selectChip(amount) {
+            selectedChip = amount;
+            document.getElementById('currentBet').textContent = formatMoney(amount);
+            playSound('chip');
+        }
+        
+        function placeBet(type) {
+            if (gameState !== 'WAITING' && gameState !== 'BETTING') {
+                alert('Không thể đặt cược lúc này!');
+                return;
+            }
+            
+            if (currentBet + selectedChip > balance) {
+                alert('Không đủ số dư!');
+                return;
+            }
+            
+            currentBet += selectedChip;
+            currentBetType = type;
+            
+            // Update UI
+            updateUI();
+            playSound('bet');
+            
+            // Start countdown if not already
+            if (gameState === 'WAITING') {
+                gameState = 'BETTING';
+                timer = 15;
+            }
+            
+            // Add to history
+            addToHistory(type, selectedChip);
+        }
+        
+        function clearBet() {
+            if (currentBet > 0) {
+                currentBet = 0;
+                currentBetType = null;
+                updateUI();
+                playSound('clear');
+            }
+        }
+        
+        function allIn() {
+            if (gameState !== 'WAITING' && gameState !== 'BETTING') return;
+            
+            selectedChip = balance;
+            placeBet(currentBetType || 'tai');
+        }
+        
+        function rollDice() {
+            if (currentBet === 0 || !currentBetType) {
+                alert('Vui lòng đặt cược trước!');
+                return;
+            }
+            
+            gameState = 'ROLLING';
+            timer = 0;
+            
+            // Reset dice positions
+            dicePositions = [
+                {x: 400, y: 300},
+                {x: 660, y: 300},
+                {x: 920, y: 300}
+            ];
+            
+            // Set random velocities for animation
+            for (let i = 0; i < 3; i++) {
+                diceVelocities[i] = {
+                    x: (Math.random() - 0.5) * 20,
+                    y: (Math.random() - 0.5) * 20
+                };
+            }
+            
+            // Start rolling animation
+            setTimeout(() => {
+                // Generate final dice values
+                dice1 = Math.floor(Math.random() * 6) + 1;
+                dice2 = Math.floor(Math.random() * 6) + 1;
+                dice3 = Math.floor(Math.random() * 6) + 1;
+                
+                // Calculate result
+                const sum = dice1 + dice2 + dice3;
+                const result = (sum >= 4 && sum <= 10) ? 'xiu' : 'tai';
+                
+                // Check win/lose
+                const win = result === currentBetType;
+                
+                // Update balance
+                if (win) {
+                    const winAmount = currentBet * 1.95; // 1.95x payout
+                    balance += winAmount;
+                    totalWins++;
+                    winStreak++;
+                    
+                    // Show win animation
+                    showWinAnimation(winAmount);
+                } else {
+                    balance -= currentBet;
+                    totalLosses++;
+                    winStreak = 0;
+                }
+                
+                totalGames++;
+                
+                // Update statistics
+                updateStats();
+                
+                // Add to game history
+                addGameHistory(dice1, dice2, dice3, result, win);
+                
+                // Reset for next round
+                setTimeout(() => {
+                    currentBet = 0;
+                    currentBetType = null;
+                    gameState = 'WAITING';
+                    timer = 15;
+                    updateUI();
+                    generateAIPrediction();
+                    
+                    // Show result
+                    showResult(result, win);
+                }, 3000);
+                
+            }, 2000); // 2 seconds of animation
+            
+            playSound('roll');
+        }
+        
+        function animateDice() {
+            for (let i = 0; i < 3; i++) {
+                // Update position
+                dicePositions[i].x += diceVelocities[i].x;
+                dicePositions[i].y += diceVelocities[i].y;
+                
+                // Update rotation
+                diceRotation[i] += 0.1;
+                
+                // Bounce off walls
+                if (dicePositions[i].x < 100 || dicePositions[i].x > 1220) {
+                    diceVelocities[i].x *= -0.8;
+                }
+                if (dicePositions[i].y < 100 || dicePositions[i].y > 620) {
+                    diceVelocities[i].y *= -0.8;
+                }
+                
+                // Add friction
+                diceVelocities[i].x *= 0.99;
+                diceVelocities[i].y *= 0.99;
+                
+                // Randomize dice value during roll
+                [dice1, dice2, dice3][i] = Math.floor(Math.random() * 6) + 1;
+            }
+        }
+        
+        // ==================== UI UPDATES ====================
+        function updateUI() {
+            document.getElementById('balance').textContent = formatMoney(balance);
+            document.getElementById('currentBet').textContent = formatMoney(currentBet);
+            
+            // Update button states
+            const buttons = document.querySelectorAll('.bet-button');
+            buttons.forEach(btn => {
+                btn.disabled = (gameState !== 'WAITING' && gameState !== 'BETTING');
+            });
+        }
+        
+        function updateStats() {
+            document.getElementById('totalWins').textContent = totalWins;
+            document.getElementById('totalLosses').textContent = totalLosses;
+            document.getElementById('winStreak').textContent = winStreak;
+            
+            const winRate = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0;
+            document.getElementById('winRate').textContent = winRate + '%';
+        }
+        
+        function generateAIPrediction() {
+            // Simulate AI prediction
+            aiPrediction = Math.random() > 0.5 ? 'TÀI' : 'XỈU';
+            aiConfidence = Math.floor(Math.random() * 30) + 70; // 70-100%
+            
+            document.getElementById('aiPrediction').textContent = aiPrediction;
+            document.getElementById('aiConfidence').textContent = `Độ tin cậy: ${aiConfidence}%`;
+            
+            // Color code based on confidence
+            const confidenceColor = aiConfidence >= 90 ? '#00ffaa' : 
+                                  aiConfidence >= 80 ? '#ffff00' : '#ff0080';
+            document.getElementById('aiPrediction').style.color = confidenceColor;
+        }
+        
+        function createBetHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            // Add some sample history
+            const sampleHistory = [
+                { type: 'tai', amount: 100000, win: true },
+                { type: 'xiu', amount: 50000, win: true },
+                { type: 'tai', amount: 200000, win: false },
+                { type: 'xiu', amount: 150000, win: true },
+                { type: 'tai', amount: 300000, win: true }
+            ];
+            
+            sampleHistory.forEach(item => {
+                addToHistory(item.type, item.amount, item.win);
+            });
+        }
+        
+        function addToHistory(type, amount, win) {
+            const historyList = document.getElementById('historyList');
+            const historyItem = document.createElement('div');
+            
+            historyItem.className = `history-item ${type}-history`;
+            historyItem.innerHTML = `
+                <span>${type.toUpperCase()}</span>
+                <span>${formatMoney(amount)}</span>
+                <span>${win === undefined ? '⌛' : (win ? '✅' : '❌')}</span>
+                <span>${new Date().toLocaleTimeString()}</span>
+            `;
+            
+            historyList.insertBefore(historyItem, historyList.firstChild);
+            
+            // Keep only last 10 items
+            if (historyList.children.length > 10) {
+                historyList.removeChild(historyList.lastChild);
+            }
+        }
+        
+        function addGameHistory(d1, d2, d3, result, win) {
+            const historyList = document.getElementById('historyList');
+            const historyItem = document.createElement('div');
+            
+            historyItem.className = `history-item ${result}-history`;
+            historyItem.innerHTML = `
+                <span>${d1}-${d2}-${d3}</span>
+                <span>${result.toUpperCase()}</span>
+                <span>${win ? '✅ WIN' : '❌ LOSE'}</span>
+                <span>${new Date().toLocaleTimeString()}</span>
+            `;
+            
+            historyList.insertBefore(historyItem, historyList.firstChild);
+            
+            // Keep only last 10 items
+            if (historyList.children.length > 10) {
+                historyList.removeChild(historyList.lastChild);
+            }
+        }
+        
+        // ==================== ANIMATIONS ====================
+        function showWinAnimation(amount) {
+            const winAnim = document.getElementById('winAnimation');
+            winAnim.textContent = `WIN!\n+${formatMoney(amount)}`;
+            winAnim.style.display = 'block';
+            
+            playSound('win');
+            
+            setTimeout(() => {
+                winAnim.style.display = 'none';
+            }, 3000);
+        }
+        
+        function showResult(result, win) {
+            // Create result notification
+            const resultDiv = document.createElement('div');
+            resultDiv.style.cssText = `
+                position: absolute;
+                top: 200px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${win ? 'rgba(0, 255, 170, 0.9)' : 'rgba(255, 0, 128, 0.9)'};
+                color: white;
+                padding: 20px 40px;
+                border-radius: 15px;
+                font-size: 2rem;
+                font-weight: bold;
+                z-index: 1000;
+                text-align: center;
+                box-shadow: 0 0 30px ${win ? '#00ffaa' : '#ff0080'};
+            `;
+            resultDiv.innerHTML = `
+                ${win ? '🎉' : '💀'} KẾT QUẢ: ${result.toUpperCase()} ${win ? 'THẮNG!' : 'THUA!'}
+                <div style="font-size: 1rem; margin-top: 10px;">
+                    Xúc xắc: ${dice1} - ${dice2} - ${dice3} = ${dice1 + dice2 + dice3}
+                </div>
+            `;
+            
+            document.querySelector('.game-area').appendChild(resultDiv);
+            
+            setTimeout(() => {
+                resultDiv.remove();
+            }, 5000);
+        }
+        
+        // ==================== TIMER ====================
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameState === 'BETTING' || gameState === 'WAITING') {
+                    timer--;
+                    document.getElementById('timer').textContent = timer + 's';
+                    
+                    if (timer <= 0) {
+                        rollDice();
+                    }
+                }
+            }, 1000);
+        }
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        function formatMoney(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        function getGameStateText() {
+            switch(gameState) {
+                case 'WAITING': return '🕒 CHỜ ĐẶT CƯỢC';
+                case 'BETTING': return '🎯 ĐANG ĐẶT CƯỢC';
+                case 'ROLLING': return '🎲 ĐANG XOAY XÚC XẮC...';
+                case 'RESULT': return '📊 HIỂN THỊ KẾT QUẢ';
+                default: return '';
+            }
+        }
+        
+        function getGameStateColor() {
+            switch(gameState) {
+                case 'WAITING': return '#ffff00';
+                case 'BETTING': return '#00ffaa';
+                case 'ROLLING': return '#ff0080';
+                case 'RESULT': return '#00aaff';
+                default: return '#ffffff';
+            }
+        }
+        
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            const sounds = {
+                'chip': 'https://assets.mixkit.co/sfx/preview/mixkit-casino-chip-toss-1006.mp3',
+                'bet': 'https://assets.mixkit.co/sfx/preview/mixkit-casino-roulette-spin-1032.mp3',
+                'roll': 'https://assets.mixkit.co/sfx/preview/mixkit-dice-roll-1990.mp3',
+                'win': 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3',
+                'clear': 'https://assets.mixkit.co/sfx/preview/mixkit-plastic-bubble-click-1124.mp3'
+            };
+            
+            if (sounds[type]) {
+                const audio = new Audio(sounds[type]);
+                audio.volume = 0.5;
+                audio.play().catch(e => console.log('Audio error:', e));
+            }
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundBtn');
+            btn.textContent = soundEnabled ? '🔊 TẮT ÂM THANH' : '🔇 BẬT ÂM THANH';
+            btn.style.background = soundEnabled ? 
+                'linear-gradient(45deg, #aa00ff, #8800cc)' : 
+                'linear-gradient(45deg, #666666, #999999)';
+        }
+        
+        function newGame() {
+            if (confirm('Bắt đầu ván mới? Mọi cược hiện tại sẽ bị hủy.')) {
+                currentBet = 0;
+                currentBetType = null;
+                gameState = 'WAITING';
+                timer = 15;
+                updateUI();
+                updateStats();
+                generateAIPrediction();
+                playSound('clear');
+            }
+        }
+        
+        // ==================== CANVAS INTERACTION ====================
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Check if click is in TAI area
+            if (x >= 100 && x <= 600 && y >= 150 && y <= 650) {
+                if (selectedChip > 0) {
+                    placeBet('tai');
+                }
+            }
+            
+            // Check if click is in XIU area
+            if (x >= 720 && x <= 1220 && y >= 150 && y <= 650) {
+                if (selectedChip > 0) {
+                    placeBet('xiu');
+                }
+            }
+            
+            // Check if click is in center (dice area)
+            if (x >= 500 && x <= 820 && y >= 250 && y <= 450) {
+                if (gameState === 'BETTING' && currentBet > 0) {
+                    rollDice();
+                }
+            }
+        });
+        
+        // ==================== INITIALIZE ====================
+        window.onload = function() {
+            // Set initial chip selection
+            selectChip(100000);
+            
+            // Initialize game
+            initGame();
+            
+            // Auto roll for demo
+            setTimeout(() => {
+                if (currentBet === 0) {
+                    selectChip(100000);
+                    placeBet(Math.random() > 0.5 ? 'tai' : 'xiu');
+                }
+            }, 5000);
+        };
+        
+        // ==================== KEYBOARD CONTROLS ====================
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case '1':
+                case '2':
+                case '3':
+                case '4':
+                case '5':
+                case '6':
+                    const chips = [10000, 50000, 100000, 500000, 1000000, 5000000];
+                    selectChip(chips[parseInt(e.key) - 1]);
+                    break;
+                case 't':
+                case 'T':
+                    placeBet('tai');
+                    break;
+                case 'x':
+                case 'X':
+                    placeBet('xiu');
+                    break;
+                case ' ':
+                case 'Enter':
+                    if (gameState === 'BETTING' && currentBet > 0) {
+                        rollDice();
+                    }
+                    break;
+                case 'c':
+                case 'C':
+                    clearBet();
+                    break;
+                case 'a':
+                case 'A':
+                    allIn();
+                    break;
+                case 'r':
+                case 'R':
+                    newGame();
+                    break;
+                case 'm':
+                case 'M':
+                    toggleSound();
+                    break;
+            }
+        });
+    </script>
+</body>
+  </html>
